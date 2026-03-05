@@ -27,6 +27,8 @@ import AdminDashboard from './pages/AdminDashboard';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import NotFound from './pages/NotFound';
+import ProfileModal from './components/ProfileModal';
+import BackToTop from './components/BackToTop';
 
 let _toastId = 0;
 
@@ -38,8 +40,8 @@ function AdminRoute({ children }) {
   return children;
 }
 
-function HomePage({ showToast, cartOpen, orderOpen, authOpen, reviewOpen, ordersOpen,
-  setCartOpen, setOrderOpen, setAuthOpen, setReviewOpen, setOrdersOpen,
+function HomePage({ showToast, cartOpen, orderOpen, authOpen, reviewOpen, ordersOpen, profileOpen,
+  setCartOpen, setOrderOpen, setAuthOpen, setReviewOpen, setOrdersOpen, setProfileOpen,
   toasts, removeToast, onCheckout }) {
   return (
     <>
@@ -48,6 +50,7 @@ function HomePage({ showToast, cartOpen, orderOpen, authOpen, reviewOpen, orders
         onAuthOpen={() => setAuthOpen(true)}
         onOrdersOpen={() => setOrdersOpen(true)}
         onOrderOpen={() => setOrderOpen(true)}
+        onProfileOpen={() => setProfileOpen(true)}
       />
       <main>
         <Hero />
@@ -64,9 +67,11 @@ function HomePage({ showToast, cartOpen, orderOpen, authOpen, reviewOpen, orders
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} showToast={showToast} />
       <ReviewModal open={reviewOpen} onClose={() => setReviewOpen(false)} showToast={showToast} />
       <MyOrders open={ordersOpen} onClose={() => setOrdersOpen(false)} />
+      <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} showToast={showToast} />
+      <BackToTop />
 
       <div className="toast-container">
-        {toasts.map(t => <Toast key={t.id} id={t.id} message={t.message} onRemove={removeToast} />)}
+        {toasts.map(t => <Toast key={t.id} id={t.id} message={t.message} type={t.type} onRemove={removeToast} />)}
       </div>
     </>
   );
@@ -78,11 +83,12 @@ function AppContent() {
   const [authOpen, setAuthOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [ordersOpen, setOrdersOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [toasts, setToasts] = useState([]);
 
-  const showToast = useCallback((message) => {
+  const showToast = useCallback((message, type = 'success') => {
     const id = ++_toastId;
-    setToasts(prev => [...prev, { id, message }]);
+    setToasts(prev => [...prev, { id, message, type }]);
   }, []);
 
   const removeToast = useCallback((id) => {
@@ -95,8 +101,8 @@ function AppContent() {
   };
 
   const shared = {
-    showToast, cartOpen, orderOpen, authOpen, reviewOpen, ordersOpen,
-    setCartOpen, setOrderOpen, setAuthOpen, setReviewOpen, setOrdersOpen,
+    showToast, cartOpen, orderOpen, authOpen, reviewOpen, ordersOpen, profileOpen,
+    setCartOpen, setOrderOpen, setAuthOpen, setReviewOpen, setOrdersOpen, setProfileOpen,
     toasts, removeToast, onCheckout: openCheckout,
   };
 
