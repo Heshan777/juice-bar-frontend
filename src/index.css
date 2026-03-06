@@ -1706,6 +1706,116 @@ select {
   padding: 0.2rem;
 }
 
+/* ── ============ PRODUCTION UX ADDITIONS ============ ───── */
+.app-boot {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(232, 25, 44, 0.2), transparent 35%),
+    radial-gradient(circle at 80% 75%, rgba(255, 107, 107, 0.12), transparent 30%),
+    var(--bg);
+}
+
+.app-boot__spinner {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--red);
+  animation: spin 0.9s linear infinite;
+}
+
+.app-boot p {
+  color: var(--text-2);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.network-banner {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2100;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  max-width: min(92vw, 680px);
+  text-align: center;
+}
+
+.network-banner--offline {
+  background: rgba(182, 18, 31, 0.92);
+  color: #fff;
+}
+
+.network-banner--online {
+  background: rgba(27, 99, 54, 0.92);
+  color: #fff;
+}
+
+.menu-controls {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.4rem;
+}
+
+.menu-search {
+  background: var(--surface);
+}
+
+.menu-filter-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.menu-state {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+  padding: 2.2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.menu-state h3 {
+  font-size: 1.25rem;
+}
+
+.menu-state p {
+  color: var(--text-2);
+  max-width: 42ch;
+}
+
+@media (max-width: 780px) {
+  .menu-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-filter-row {
+    grid-template-columns: 1fr;
+  }
+
+  .network-banner {
+    top: 10px;
+    font-size: 0.8rem;
+    padding: 0.5rem 0.75rem;
+  }
+}
+
 .cart-qty button {
   width: 26px;
   height: 26px;
