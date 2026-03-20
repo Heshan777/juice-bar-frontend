@@ -29,15 +29,26 @@ import TermsOfService from './pages/TermsOfService';
 import NotFound from './pages/NotFound';
 import ProfileModal from './components/ProfileModal';
 import BackToTop from './components/BackToTop';
+import NetworkStatus from './components/NetworkStatus';
 
 let _toastId = 0;
 
 // Admin guard route
 function AdminRoute({ children }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  if (loading) return <AppBootScreen />;
   if (!user) return <Navigate to="/" replace />;
   if (user.role !== 'admin') return <Navigate to="/" replace />;
   return children;
+}
+
+function AppBootScreen() {
+  return (
+    <div className="app-boot" role="status" aria-live="polite">
+      <div className="app-boot__spinner" />
+      <p>Loading SplashBar...</p>
+    </div>
+  );
 }
 
 function HomePage({ showToast, cartOpen, orderOpen, authOpen, reviewOpen, ordersOpen, profileOpen,
@@ -63,7 +74,7 @@ function HomePage({ showToast, cartOpen, orderOpen, authOpen, reviewOpen, orders
       <Footer showToast={showToast} />
 
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} onCheckout={onCheckout} />
-      <OrderModal open={orderOpen} onClose={() => setOrderOpen(false)} showToast={showToast} />
+      <OrderModal open={orderOpen} onClose={() => setOrderOpen(false)} />
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} showToast={showToast} />
       <ReviewModal open={reviewOpen} onClose={() => setReviewOpen(false)} showToast={showToast} />
       <MyOrders open={ordersOpen} onClose={() => setOrdersOpen(false)} />
@@ -78,6 +89,7 @@ function HomePage({ showToast, cartOpen, orderOpen, authOpen, reviewOpen, orders
 }
 
 function AppContent() {
+  const { loading } = useAuth();
   const [cartOpen, setCartOpen] = useState(false);
   const [orderOpen, setOrderOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
@@ -106,9 +118,14 @@ function AppContent() {
     toasts, removeToast, onCheckout: openCheckout,
   };
 
+  if (loading) {
+    return <AppBootScreen />;
+  }
+
   return (
     <BrowserRouter>
       <ErrorBoundary>
+        <NetworkStatus />
         <Routes>
           <Route path="/" element={<HomePage {...shared} />} />
           <Route path="/payment/success" element={<PaymentSuccess />} />
