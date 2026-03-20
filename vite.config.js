@@ -9,6 +9,8 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // Keep a stable origin for Google OAuth (avoid silent fallback to 5174+).
+    strictPort: true,
     proxy: {
       // Forward /api and /frames requests to Express backend
       '/api': {

@@ -27,13 +27,18 @@ export function AuthProvider({ children }) {
         setUser(userData);
     };
 
+    const updateUser = (userData, token) => {
+        if (token) localStorage.setItem('splashbar_token', token);
+        setUser(prev => ({ ...prev, ...userData }));
+    };
+
     const logout = () => {
         localStorage.removeItem('splashbar_token');
         setUser(null);
     };
 
     return (
-        <AuthContext.Provider value={{ user, loading, login, logout }}>
+        <AuthContext.Provider value={{ user, loading, login, updateUser, logout }}>
             {children}
         </AuthContext.Provider>
     );

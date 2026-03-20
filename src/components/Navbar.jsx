@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 
-export default function Navbar({ onCartOpen, onAuthOpen, onOrdersOpen, onOrderOpen }) {
+export default function Navbar({ onCartOpen, onAuthOpen, onOrdersOpen, onOrderOpen, onProfileOpen }) {
     const [scrolled, setScrolled] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -70,6 +70,9 @@ export default function Navbar({ onCartOpen, onAuthOpen, onOrdersOpen, onOrderOp
                         </button>
                         {dropdownOpen && (
                             <div className="nav-dropdown">
+                                <button className="nav-dropdown-item" onClick={() => { onProfileOpen(); setDropdownOpen(false); }} id="myProfileBtn">
+                                    👤 My Profile
+                                </button>
                                 <button className="nav-dropdown-item" onClick={() => { onOrdersOpen(); setDropdownOpen(false); }} id="myOrdersBtn">
                                     📦 My Orders
                                 </button>

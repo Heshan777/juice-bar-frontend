@@ -20,6 +20,21 @@ export default function Hero() {
     const images = useRef([]);
     const currentFrame = useRef(0);
 
+    const scrollToSection = (id) => (e) => {
+        e.preventDefault();
+        const target = document.getElementById(id);
+        if (!target) return;
+
+        const navbar = document.getElementById('navbar');
+        const offset = (navbar?.offsetHeight || 0) + 12;
+        const top = target.getBoundingClientRect().top + window.scrollY - offset;
+
+        window.scrollTo({ top, behavior: 'smooth' });
+        if (window.location.hash !== `#${id}`) {
+            window.history.replaceState(null, '', `#${id}`);
+        }
+    };
+
     useEffect(() => {
         const canvas = canvasRef.current;
         const ctx = canvas.getContext('2d');
@@ -134,8 +149,8 @@ export default function Hero() {
                         no preservatives, just life.
                     </p>
                     <div className="hero-actions">
-                        <a href="#menu" className="btn btn-primary">Explore Menu</a>
-                        <a href="#about" className="btn btn-ghost">Our Story</a>
+                        <a href="/#menu" className="btn btn-primary" onClick={scrollToSection('menu')}>Explore Menu</a>
+                        <a href="/#about" className="btn btn-ghost" onClick={scrollToSection('about')}>Our Story</a>
                     </div>
                 </div>
 

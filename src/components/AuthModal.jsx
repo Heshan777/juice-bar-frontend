@@ -1,8 +1,9 @@
 // client/src/components/AuthModal.jsx — Premium Redesign with Forgot Password
 import { useState, useEffect, useRef } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
-import { loginUser, registerUser, googleAuth, forgotPassword } from '../services/api';
+import { loginUser, registerUser, googleAuth, forgotPassword, extractApiErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { GOOGLE_CLIENT_ID } from '../config/env';
 
 /* ── Floating Orb (decorative background particle) ─────── */
 function FloatingOrb({ style }) {
@@ -83,7 +84,7 @@ export default function AuthModal({ open, onClose, showToast }) {
             showToast(`Welcome, ${userData.name.split(' ')[0]}! 🍓`, 'success');
             handleClose();
         } catch (err) {
-            setError(err.response?.data?.message || 'Something went wrong. Please try again.');
+            setError(extractApiErrorMessage(err));
         } finally {
             setLoading(false);
         }
@@ -98,7 +99,7 @@ export default function AuthModal({ open, onClose, showToast }) {
             await forgotPassword(forgotEmail);
             setForgotSent(true);
         } catch (err) {
-            setError(err.response?.data?.message || 'Failed to send link. Please try again.');
+            setError(extractApiErrorMessage(err, 'Failed to send link. Please try again.'));
         } finally {
             setLoading(false);
         }
@@ -114,7 +115,7 @@ export default function AuthModal({ open, onClose, showToast }) {
             login(userData, token);
             showToast(`Welcome, ${userData.name.split(' ')[0]}! 🍓`, 'success');
             handleClose();
-        } catch (err) {
+        } catch {
             setError('Google sign-in failed. Please try again.');
         } finally {
             setGLoading(false);
@@ -330,32 +331,36 @@ export default function AuthModal({ open, onClose, showToast }) {
                                 )}
 
                                 {/* Google button */}
-                                <div className="auth-google-wrap">
-                                    {gLoading ? (
-                                        <div className="auth-google-loading">
-                                            <span className="auth-spinner" />
-                                            Signing in with Google...
+                                {GOOGLE_CLIENT_ID && (
+                                    <>
+                                        <div className="auth-google-wrap">
+                                            {gLoading ? (
+                                                <div className="auth-google-loading">
+                                                    <span className="auth-spinner" />
+                                                    Signing in with Google...
+                                                </div>
+                                            ) : (
+                                                <GoogleLogin
+                                                    onSuccess={handleGoogleSuccess}
+                                                    onError={() => setError('Google sign-in was cancelled or failed.')}
+                                                    useOneTap={false}
+                                                    theme="outline"
+                                                    size="large"
+                                                    text="continue_with"
+                                                    shape="rectangular"
+                                                    width="340"
+                                                />
+                                            )}
                                         </div>
-                                    ) : (
-                                        <GoogleLogin
-                                            onSuccess={handleGoogleSuccess}
-                                            onError={() => setError('Google sign-in was cancelled or failed.')}
-                                            useOneTap={false}
-                                            theme="outline"
-                                            size="large"
-                                            text="continue_with"
-                                            shape="rectangular"
-                                            width="340"
-                                        />
-                                    )}
-                                </div>
 
-                                {/* Divider */}
-                                <div className="auth-or">
-                                    <span className="auth-or__line" />
-                                    <span className="auth-or__text">or continue with email</span>
-                                    <span className="auth-or__line" />
-                                </div>
+                                        {/* Divider */}
+                                        <div className="auth-or">
+                                            <span className="auth-or__line" />
+                                            <span className="auth-or__text">or continue with email</span>
+                                            <span className="auth-or__line" />
+                                        </div>
+                                    </>
+                                )}
 
                                 {/* Form */}
                                 <form

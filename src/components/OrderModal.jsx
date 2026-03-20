@@ -2,7 +2,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { createOrder, generatePayHereHash } from '../services/api';
+import { createOrder, generatePayHereHash, extractApiErrorMessage } from '../services/api';
 import DeliveryChecker from './DeliveryChecker';
 
 // Auto-submits a hidden form to PayHere's checkout URL
@@ -34,7 +34,7 @@ function PayHereForm({ payhere, formRef }) {
     );
 }
 
-export default function OrderModal({ open, onClose, showToast }) {
+export default function OrderModal({ open, onClose }) {
     const { items, total, clearCart } = useCart();
     const { user } = useAuth();
 
@@ -56,6 +56,7 @@ export default function OrderModal({ open, onClose, showToast }) {
                 firstName: f.firstName || firstName,
                 lastName: f.lastName || rest.join(' '),
                 email: f.email || user.email,
+                phone: f.phone || user.phone || '',
             }));
         }
     }, [open, user]);
@@ -110,7 +111,7 @@ export default function OrderModal({ open, onClose, showToast }) {
             setStep('redirecting');
             setTimeout(() => { if (formRef.current) formRef.current.submit(); }, 1500);
         } catch (err) {
-            setError(err.response?.data?.message || 'Something went wrong. Please try again.');
+            setError(extractApiErrorMessage(err));
         } finally {
             setLoading(false);
         }
