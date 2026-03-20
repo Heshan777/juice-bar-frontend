@@ -4,6 +4,8 @@ import { getReviews } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import StarRating from './StarRating';
 
+let reviewsFetchInFlight = null;
+
 // Fallback reviews for demo
 const FALLBACK = [
     { _id: '1', author: 'Amara K.', role: 'Fitness Coach', rating: 5, text: '"Honestly the best juice I\'ve ever tasted. The Strawberry Burst is absolutely unreal — so fresh!"' },
@@ -20,9 +22,17 @@ export default function Testimonials({ onReviewOpen }) {
     const sectionRef = useRef(null);
 
     useEffect(() => {
-        getReviews()
+        // Reuse one promise to avoid duplicate calls from StrictMode effect replay.
+        const request = reviewsFetchInFlight || getReviews();
+        reviewsFetchInFlight = request;
+
+        request
             .then(res => { if (res.data.data.length > 0) setReviews(res.data.data); })
             .catch(() => { }); // fallback silently
+
+        request.finally(() => {
+            if (reviewsFetchInFlight === request) reviewsFetchInFlight = null;
+        });
     }, []);
 
     useEffect(() => {
